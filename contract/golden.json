@@ -1,0 +1,551 @@
+{
+    "cases": [
+        {
+            "name": "redirects-without-query",
+            "status": 301,
+            "location": "https://example.com/portal",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "forwards-the-query",
+            "status": 301,
+            "location": "https://example.com/portal?utm_source=wa&x=1",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "destination-with-query-appends-with-ampersand",
+            "status": 301,
+            "location": "https://example.com/p?ref=123&b=2",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "forwarding-disabled",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "encodes-like-http-build-query",
+            "status": 301,
+            "location": "https://example.com/p?q=hola+mundo&e=a%40b.co&t=%7Ex&s=a+b&u=%C3%B1&slash=a%2Fb&star=%2A",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "empty-value-is-dropped",
+            "status": 301,
+            "location": "https://example.com/p?b=2",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "only-an-empty-value",
+            "status": 301,
+            "location": "https://example.com/p?",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "only-an-empty-value-destination-with-query",
+            "status": 301,
+            "location": "https://example.com/p?ref=1&",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "key-without-value",
+            "status": 301,
+            "location": "https://example.com/p?b=2",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "trims-whitespace",
+            "status": 301,
+            "location": "https://example.com/p?a=x",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "list-with-brackets",
+            "status": 301,
+            "location": "https://example.com/p?ids%5B0%5D=1&ids%5B1%5D=2",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "list-with-encoded-brackets",
+            "status": 301,
+            "location": "https://example.com/p?ids%5B0%5D=1&ids%5B1%5D=2",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "nested-map",
+            "status": 301,
+            "location": "https://example.com/p?f%5Bstatus%5D=paid&f%5Bpage%5D=2&f%5Bx%5D%5By%5D=z",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "dot-and-space-in-the-name",
+            "status": 301,
+            "location": "https://example.com/p?a_b=1&c_d=2",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "repeated-name-last-wins",
+            "status": 301,
+            "location": "https://example.com/p?a=2",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "single-use-first-visit",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "single-use-already-visited",
+            "status": 404,
+            "location": null,
+            "visits_recorded": 0,
+            "visit": null
+        },
+        {
+            "name": "prior-visits-without-single-use",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "activates-in-the-future",
+            "status": 404,
+            "location": null,
+            "visits_recorded": 0,
+            "visit": null
+        },
+        {
+            "name": "activates-right-now",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "deactivated-in-the-past",
+            "status": 404,
+            "location": null,
+            "visits_recorded": 0,
+            "visit": null
+        },
+        {
+            "name": "deactivates-in-the-future",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "deactivates-right-now",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "status-302",
+            "status": 302,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "unknown-key",
+            "status": 404,
+            "location": null,
+            "visits_recorded": 0,
+            "visit": null
+        },
+        {
+            "name": "key-with-plus",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "key-with-accent",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "key-with-underscore",
+            "status": 301,
+            "location": "https://example.com/portal",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "trailing-slash",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "different-case",
+            "status": 404,
+            "location": null,
+            "visits_recorded": 0,
+            "visit": null
+        },
+        {
+            "name": "tracking-disabled",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": null,
+                "operating_system": null,
+                "operating_system_version": null,
+                "browser": null,
+                "browser_version": null,
+                "referer_url": null,
+                "device_type": null,
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "partial-tracking",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": null,
+                "operating_system_version": null,
+                "browser": null,
+                "browser_version": null,
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "stores-the-referer",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": "https://l.facebook.com/l.php?u=https%3A%2F%2Fshort.example.com%2Freferer001",
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "robot-without-operating-system",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": null,
+                "operating_system_version": null,
+                "browser": "Facebook",
+                "browser_version": "1.1",
+                "referer_url": null,
+                "device_type": "robot",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "iphone-safari",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "iOS",
+                "operating_system_version": "18.7",
+                "browser": "Safari",
+                "browser_version": "27.2",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "last-forwarded-address-wins",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "203.0.113.9",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "invalid-last-forwarded-address",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "10.0.12.5",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        }
+    ]
+}

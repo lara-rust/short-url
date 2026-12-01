@@ -1,0 +1,485 @@
+{
+  "frozen_now": "2026-12-01T12:00:00Z",
+  "default_user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+  "default_ip": "198.51.100.24",
+  "cases": [
+    {
+      "name": "redirects-without-query",
+      "links": [
+        {
+          "url_key": "basico0001",
+          "destination_url": "https://example.com/portal"
+        }
+      ],
+      "request": {
+        "path": "/basico0001"
+      }
+    },
+    {
+      "name": "forwards-the-query",
+      "links": [
+        {
+          "url_key": "query00001",
+          "destination_url": "https://example.com/portal"
+        }
+      ],
+      "request": {
+        "path": "/query00001?utm_source=wa&x=1"
+      }
+    },
+    {
+      "name": "destination-with-query-appends-with-ampersand",
+      "links": [
+        {
+          "url_key": "destq00001",
+          "destination_url": "https://example.com/p?ref=123"
+        }
+      ],
+      "request": {
+        "path": "/destq00001?b=2"
+      }
+    },
+    {
+      "name": "forwarding-disabled",
+      "links": [
+        {
+          "url_key": "noforward1",
+          "destination_url": "https://example.com/p",
+          "forward_query_params": false
+        }
+      ],
+      "request": {
+        "path": "/noforward1?b=2"
+      }
+    },
+    {
+      "name": "encodes-like-http-build-query",
+      "links": [
+        {
+          "url_key": "encode0001",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/encode0001?q=hola%20mundo&e=a%40b.co&t=%7Ex&s=a+b&u=%C3%B1&slash=a/b&star=*"
+      }
+    },
+    {
+      "name": "empty-value-is-dropped",
+      "links": [
+        {
+          "url_key": "empty00001",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/empty00001?a=&b=2"
+      }
+    },
+    {
+      "name": "only-an-empty-value",
+      "links": [
+        {
+          "url_key": "empty00002",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/empty00002?a="
+      }
+    },
+    {
+      "name": "only-an-empty-value-destination-with-query",
+      "links": [
+        {
+          "url_key": "empty00003",
+          "destination_url": "https://example.com/p?ref=1"
+        }
+      ],
+      "request": {
+        "path": "/empty00003?a="
+      }
+    },
+    {
+      "name": "key-without-value",
+      "links": [
+        {
+          "url_key": "flag000001",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/flag000001?flag&b=2"
+      }
+    },
+    {
+      "name": "trims-whitespace",
+      "links": [
+        {
+          "url_key": "trim000001",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/trim000001?a=%20x%20&b=%20%20"
+      }
+    },
+    {
+      "name": "list-with-brackets",
+      "links": [
+        {
+          "url_key": "array00001",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/array00001?ids[]=1&ids[]=2"
+      }
+    },
+    {
+      "name": "list-with-encoded-brackets",
+      "links": [
+        {
+          "url_key": "array00002",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/array00002?ids%5B%5D=1&ids%5B%5D=2"
+      }
+    },
+    {
+      "name": "nested-map",
+      "links": [
+        {
+          "url_key": "nested0001",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/nested0001?f[status]=paid&f[page]=2&f[x][y]=z"
+      }
+    },
+    {
+      "name": "dot-and-space-in-the-name",
+      "links": [
+        {
+          "url_key": "dotkey0001",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/dotkey0001?a.b=1&c%20d=2"
+      }
+    },
+    {
+      "name": "repeated-name-last-wins",
+      "links": [
+        {
+          "url_key": "dupkey0001",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/dupkey0001?a=1&a=2"
+      }
+    },
+    {
+      "name": "single-use-first-visit",
+      "links": [
+        {
+          "url_key": "single0001",
+          "destination_url": "https://example.com/p",
+          "single_use": true
+        }
+      ],
+      "request": {
+        "path": "/single0001"
+      }
+    },
+    {
+      "name": "single-use-already-visited",
+      "links": [
+        {
+          "url_key": "single0002",
+          "destination_url": "https://example.com/p",
+          "single_use": true,
+          "prior_visits": 1
+        }
+      ],
+      "request": {
+        "path": "/single0002"
+      }
+    },
+    {
+      "name": "prior-visits-without-single-use",
+      "links": [
+        {
+          "url_key": "multi00001",
+          "destination_url": "https://example.com/p",
+          "prior_visits": 3
+        }
+      ],
+      "request": {
+        "path": "/multi00001"
+      }
+    },
+    {
+      "name": "activates-in-the-future",
+      "links": [
+        {
+          "url_key": "future0001",
+          "destination_url": "https://example.com/p",
+          "activated_offset_seconds": 3600
+        }
+      ],
+      "request": {
+        "path": "/future0001"
+      }
+    },
+    {
+      "name": "activates-right-now",
+      "links": [
+        {
+          "url_key": "nowact0001",
+          "destination_url": "https://example.com/p",
+          "activated_offset_seconds": 0
+        }
+      ],
+      "request": {
+        "path": "/nowact0001"
+      }
+    },
+    {
+      "name": "deactivated-in-the-past",
+      "links": [
+        {
+          "url_key": "deact00001",
+          "destination_url": "https://example.com/p",
+          "deactivated_offset_seconds": -60
+        }
+      ],
+      "request": {
+        "path": "/deact00001"
+      }
+    },
+    {
+      "name": "deactivates-in-the-future",
+      "links": [
+        {
+          "url_key": "deact00002",
+          "destination_url": "https://example.com/p",
+          "deactivated_offset_seconds": 3600
+        }
+      ],
+      "request": {
+        "path": "/deact00002"
+      }
+    },
+    {
+      "name": "deactivates-right-now",
+      "links": [
+        {
+          "url_key": "deact00003",
+          "destination_url": "https://example.com/p",
+          "deactivated_offset_seconds": 0
+        }
+      ],
+      "request": {
+        "path": "/deact00003"
+      }
+    },
+    {
+      "name": "status-302",
+      "links": [
+        {
+          "url_key": "status0302",
+          "destination_url": "https://example.com/p",
+          "redirect_status_code": 302
+        }
+      ],
+      "request": {
+        "path": "/status0302"
+      }
+    },
+    {
+      "name": "unknown-key",
+      "links": [],
+      "request": {
+        "path": "/noexiste01"
+      }
+    },
+    {
+      "name": "key-with-plus",
+      "links": [
+        {
+          "url_key": "update+documents",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/update+documents"
+      }
+    },
+    {
+      "name": "key-with-accent",
+      "links": [
+        {
+          "url_key": "café",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/caf%C3%A9"
+      }
+    },
+    {
+      "name": "key-with-underscore",
+      "links": [
+        {
+          "url_key": "spring_sale_v2",
+          "destination_url": "https://example.com/portal"
+        }
+      ],
+      "request": {
+        "path": "/spring_sale_v2"
+      }
+    },
+    {
+      "name": "trailing-slash",
+      "links": [
+        {
+          "url_key": "slash00001",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/slash00001/"
+      }
+    },
+    {
+      "name": "different-case",
+      "links": [
+        {
+          "url_key": "CaseKey001",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/casekey001"
+      }
+    },
+    {
+      "name": "tracking-disabled",
+      "links": [
+        {
+          "url_key": "notrack001",
+          "destination_url": "https://example.com/p",
+          "track_visits": false
+        }
+      ],
+      "request": {
+        "path": "/notrack001",
+        "headers": {
+          "Referer": "https://l.facebook.com/l.php"
+        }
+      }
+    },
+    {
+      "name": "partial-tracking",
+      "links": [
+        {
+          "url_key": "partial001",
+          "destination_url": "https://example.com/p",
+          "track": {
+            "ip_address": true,
+            "device_type": true
+          }
+        }
+      ],
+      "request": {
+        "path": "/partial001",
+        "headers": {
+          "Referer": "https://l.facebook.com/l.php"
+        }
+      }
+    },
+    {
+      "name": "stores-the-referer",
+      "links": [
+        {
+          "url_key": "referer001",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/referer001",
+        "headers": {
+          "Referer": "https://l.facebook.com/l.php?u=https%3A%2F%2Fshort.example.com%2Freferer001"
+        }
+      }
+    },
+    {
+      "name": "robot-without-operating-system",
+      "links": [
+        {
+          "url_key": "robot00001",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/robot00001",
+        "headers": {
+          "User-Agent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+        }
+      }
+    },
+    {
+      "name": "iphone-safari",
+      "links": [
+        {
+          "url_key": "iphone0001",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/iphone0001",
+        "headers": {
+          "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1"
+        }
+      }
+    },
+    {
+      "name": "last-forwarded-address-wins",
+      "links": [
+        {
+          "url_key": "xff0000001",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/xff0000001",
+        "ip": "10.0.12.5",
+        "headers": {
+          "X-Forwarded-For": "1.2.3.4, 203.0.113.9"
+        }
+      }
+    },
+    {
+      "name": "invalid-last-forwarded-address",
+      "links": [
+        {
+          "url_key": "xff0000002",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/xff0000002",
+        "ip": "10.0.12.5",
+        "headers": {
+          "X-Forwarded-For": "1.2.3.4, nope"
+        }
+      }
+    }
+  ]
+}

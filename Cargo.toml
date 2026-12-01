@@ -1,0 +1,39 @@
+[package]
+name = "lara-short-url"
+version = "0.1.0"
+description = "Short URLs for Laravel Rust, compatible with the tables and behavior of ashallendesign/short-url."
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+repository = "https://github.com/lara-rust/short-url"
+keywords = ["laravel", "short-url", "url-shortener", "axum"]
+categories = ["web-programming::http-server"]
+include = ["src/**", "database/**", "build.rs", "Cargo.toml", "README.md", "LICENSE.md"]
+
+[lib]
+name = "short_url"
+
+[features]
+default = []
+# Create links from Rust, with random 10-character keys.
+create = ["dep:getrandom"]
+# The `short_urls` and `short_url_visits` tables, for a new install or for tests. Leave it off when
+# another application (such as a Laravel PHP app) owns the schema.
+migrations = []
+
+[dependencies]
+laravel-rust = { version = "=0.1.4", default-features = false, features = ["database"] }
+percent-encoding = "2"
+getrandom = { version = "0.4", optional = true }
+
+[dev-dependencies]
+laravel-rust = { version = "=0.1.4", default-features = false, features = ["database-sqlite"] }
+lara-short-url = { path = ".", features = ["migrations", "create"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros"] }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
