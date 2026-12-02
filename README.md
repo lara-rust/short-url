@@ -5,6 +5,10 @@ with the tables and the behavior of [`ashallendesign/short-url`](https://github.
 the Laravel PHP package. A PHP application and a Rust service can share one database: either can
 create links, and either can redirect them.
 
+This package is a Rust counterpart of `ashallendesign/short-url` by [Ash Allen](https://ashallendesign.co.uk),
+the package we use in our Laravel PHP application. It follows its design, its documentation and its
+behavior, measured on the real package. It isn't an official port: see [credits](#credits).
+
 > [!WARNING]
 > Laravel Rust is in beta, and so is this package. It pins `laravel-rust` `=0.1.4` and may change
 > with each Laravel Rust release before 1.0.
@@ -22,6 +26,7 @@ create links, and either can redirect them.
 - [Behind a load balancer](#behind-a-load-balancer)
 - [Compatibility with the PHP package](#compatibility-with-the-php-package)
 - [Testing](#testing)
+- [Credits](#credits)
 - [License](#license)
 
 ## Overview
@@ -464,6 +469,22 @@ database the user can create copies of:
 ```shell
 TEST_DATABASE_URL=postgres://postgres@127.0.0.1/short_url_test cargo test
 ```
+
+## Credits
+
+Thank you to [Ash Allen](https://ashallendesign.co.uk) and the
+[contributors](https://github.com/ash-jc-allen/short-url/graphs/contributors) of
+[`ashallendesign/short-url`](https://github.com/ash-jc-allen/short-url). We rely on it every day in our
+Laravel PHP application, and this package exists because it's well designed and well documented:
+its builder, its configuration, its tracking and its documentation are the model this one follows.
+If you work in PHP, use it.
+
+Thank you also to [Niels Leenheer](https://github.com/WhichBrowser/Parser-PHP), the author of
+`whichbrowser/parser`: the user agent values this package stores follow its vocabulary, so they
+match the ones the PHP package stores.
+
+Both are MIT licensed. This package doesn't include their code; it reimplements their behavior in
+Rust and checks it against them.
 
 ## License
 
