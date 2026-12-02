@@ -523,6 +523,34 @@ which is less work than storing the session in SQLite. Rust ran 10,000 visits an
 Without a database server in between, the gap is about ten times without a session and about five
 with one: what's left is each framework's own work.
 
+### Memory, serving under load
+
+Measured on December 2, 2026, on a GitHub Actions runner (2 vCPU AMD EPYC 9V74, 7.7 GB) with
+PostgreSQL 17.12 on the same machine, three runs each. Each package ran as a real HTTP server, with
+its route in the `web` group and a database session, and [`wrk`](https://github.com/wg/wrk) sent
+the same visit for 30 seconds over 16 connections, after a 5-second warm-up. Every request came from
+a new visitor and inserted its session row: in both, the rows matched the requests.
+
+- **This package:** a release binary on `laravel-rust` 0.1.4 and Rust 1.100.1. One process with
+  four threads and a pool of 5 database connections.
+- **PHP package:** a Laravel 13.45 application on Octane 2.26 with Swoole 6.2.6, PHP 8.5.13 with
+  OPcache, 2 workers (one per CPU, Octane's default) and no task workers, started with
+  `php artisan octane:start`. That's 7 processes, and the `octane:start` process alone holds 103 MB of RSS.
+
+Memory is the sum over all of the server's processes, sampled every 0.2 seconds, in MB of 1,024 kB.
+PSS splits the pages that processes share, such as OPcache's among PHP workers, so it's the closer
+measure of what the server takes; RSS counts shared pages once for each process.
+
+| | Idle, PSS | Peak under load, PSS | Peak under load, RSS | Requests per second | p50 | p99 |
+| --- | --- | --- | --- | --- | --- | --- |
+| This package | 28.0–28.3 MB | 34.6–36.4 MB | 36.8–38.8 MB | 1,575–1,756 | 8.2–8.8 ms | 80–162 ms |
+| PHP package on Octane | 193–194 MB | 215–216 MB | 435–451 MB | 191–204 | 67–71 ms | 304–353 ms |
+
+Under the same load, the PHP server takes about six times the memory by PSS and about twelve times
+by RSS. The requests per second are what this runner did, with `wrk` and PostgreSQL on the same 2
+vCPUs: each PHP worker answers one request at a time, and this package answers all 16 connections at
+once.
+
 ### Parsing a user agent and forwarding a query
 
 | | M5 Pro | GitHub runner |
@@ -533,15 +561,14 @@ with one: what's left is each framework's own work.
 
 ### What these numbers don't say
 
-- They aren't a load test. There's no HTTP server, no TLS and no concurrency: they compare the work
-  each package does for one visit. A server's throughput depends on its concurrency, its hardware
-  and its database.
+- Only the memory section runs a server under load, and its load generator shares the machine.
+  The rest has no HTTP server, no TLS and no concurrency: it compares the work each package does for
+  one visit. A server's throughput depends on its concurrency, its hardware and its database.
 - The database ran on the same machine. Over a network, each query adds its round trip, the same
   for both packages, so the gap per visit shrinks. A database session adds two round trips, in
   either language.
 - Every visit ran inside the test's transaction, so none paid for a commit. In production each
   write commits, in both languages.
-- Memory wasn't measured.
 
 ### Building
 
