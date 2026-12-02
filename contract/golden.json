@@ -546,6 +546,102 @@
                 "device_type": "mobile",
                 "visited_at": "2026-12-01T12:00:00Z"
             }
+        },
+        {
+            "name": "head-request",
+            "status": 301,
+            "location": "https://example.com/p?x=1",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "head-request-single-use",
+            "status": 301,
+            "location": "https://example.com/p",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "destination-with-fragment",
+            "status": 301,
+            "location": "https://example.com/p#top?x=1",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "destination-with-question-mark-in-fragment",
+            "status": 301,
+            "location": "https://example.com/p#a?b?x=1",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "destination-with-empty-query",
+            "status": 301,
+            "location": "https://example.com/p??x=1",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
+        },
+        {
+            "name": "password-is-not-trimmed",
+            "status": 301,
+            "location": "https://example.com/p?password=+secret+&a=b",
+            "visits_recorded": 1,
+            "visit": {
+                "ip_address": "198.51.100.24",
+                "operating_system": "Android",
+                "operating_system_version": "10",
+                "browser": "Chrome",
+                "browser_version": "158",
+                "referer_url": null,
+                "device_type": "mobile",
+                "visited_at": "2026-12-01T12:00:00Z"
+            }
         }
     ]
 }

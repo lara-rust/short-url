@@ -8,7 +8,9 @@ pub struct ShortUrlConfig {
     #[env("SHORT_URL_CLIENT_IP_FROM_LAST_FORWARDED", default = false)]
     pub client_ip_from_last_forwarded: bool,
 
-    /// Visits a single IP address may make per minute before getting a `429`.
-    #[env("SHORT_URL_REQUESTS_PER_MINUTE", default = 120)]
+    /// Visits a single IP address may make per minute before getting a `429`. `0`, the default,
+    /// turns the limit off, like the PHP package, which has none. The limit counts in the default
+    /// cache store.
+    #[env("SHORT_URL_REQUESTS_PER_MINUTE", default = 0)]
     pub requests_per_minute: u32,
 }

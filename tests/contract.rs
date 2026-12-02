@@ -7,6 +7,7 @@ mod common;
 use std::net::IpAddr;
 
 use laravel::db;
+use laravel::http::Method;
 use laravel::model::create;
 use laravel::testing::prelude::*;
 use laravel::time::{Timestamp, ToSpan};
@@ -52,8 +53,9 @@ async fn every_case_answers_like_php(app: Application) {
             .parse()
             .unwrap();
 
+        let method: Method = request["method"].as_str().unwrap_or("GET").parse().unwrap();
         let mut pending = app
-            .get(request["path"].as_str().unwrap())
+            .request(method, request["path"].as_str().unwrap())
             .with_ip(ip)
             .header("user-agent", spec["default_user_agent"].as_str().unwrap());
 

@@ -15,17 +15,26 @@ pub struct Agent {
     pub device_type: Option<&'static str>,
 }
 
-/// Robots WhichBrowser knows by name: (marker in the user agent, stored name).
-const KNOWN_ROBOTS: [(&str, &str); 9] = [
+/// Robots WhichBrowser knows by name: (marker in the user agent, stored name). The order matters
+/// where one marker contains another.
+const KNOWN_ROBOTS: [(&str, &str); 17] = [
     ("facebookexternalhit/", "Facebook"),
     ("Googlebot/", "Googlebot"),
-    ("curl/", "Curl"),
+    ("bingbot/", "Bing"),
+    ("YandexBot/", "Yandex Bot"),
     ("DuckDuckBot/", "DuckDuckGo Bot"),
+    ("Baiduspider/", "Baiduspider"),
     ("CCBot/", "Common Crawl Bot"),
     ("SemrushBot/", "Semrush"),
-    ("Baiduspider/", "Baiduspider"),
-    ("python-requests/", "Python"),
+    ("LinkedInBot/", "Linkedin Bot"),
+    ("TelegramBot", "TelegramBot"),
+    ("Twitterbot/", "Twitterbot"),
+    ("Slackbot-LinkExpanding ", "Slackbot Link Checker"),
     ("BuiltWith/", "BuiltWith"),
+    ("curl/", "Curl"),
+    ("python-requests/", "Python"),
+    ("okhttp/", "OkHttp"),
+    ("Go-http-client/", "Go Http Client"),
 ];
 
 /// Words that give away a generic robot. WhichBrowser stores it as a robot with no browser name.
@@ -39,6 +48,18 @@ pub fn parse(user_agent: Option<&str>) -> Agent {
 
     if let Some(agent) = robot(ua) {
         return agent;
+    }
+
+    // WhatsApp's link preview: WhichBrowser names the app but finds no device or system.
+    if let Some(version) = ua
+        .strip_prefix("WhatsApp/")
+        .and_then(|_| version_after(ua, "WhatsApp/"))
+    {
+        return Agent {
+            browser: Some("WhatsApp".to_owned()),
+            browser_version: Some(version.to_owned()),
+            ..Agent::default()
+        };
     }
 
     let Some((operating_system, operating_system_version, device_type)) = platform(ua) else {
@@ -73,6 +94,13 @@ fn robot(ua: &str) -> Option<Agent> {
 
     if ua.contains("AppEngine-Google") {
         return Some(named("Google App Engine", None));
+    }
+
+    // A phone's own user agent may contain one of the words, such as a Cubot handset or a model
+    // named "Robot". Robots that imitate a phone say `compatible` or link to a page about them.
+    let device = ua.contains("Android") || ua.contains("iPhone") || ua.contains("iPad");
+    if device && !ua.contains("compatible") && !ua.contains("+http") {
+        return None;
     }
 
     let lower = ua.to_ascii_lowercase();
@@ -209,6 +237,10 @@ fn browser(ua: &str, android: bool) -> Option<(String, Option<String>)> {
         return named(name, Some(&major_minor(version)));
     }
 
+    if let Some(version) = version_after(ua, "HuaweiBrowser/") {
+        return named("Huawei Browser", Some(&major_minor(version)));
+    }
+
     if let Some(version) = version_after(ua, "HeyTapBrowser/") {
         return named("HeyTap Browser", Some(version));
     }
@@ -221,6 +253,10 @@ fn browser(ua: &str, android: bool) -> Option<(String, Option<String>)> {
 
     if let Some(version) = version_after(ua, "GSA/") {
         return named("Google Search", Some(version));
+    }
+
+    if let Some(version) = version_after(ua, "FxiOS/") {
+        return named("Firefox", Some(version));
     }
 
     if let Some(version) = version_after(ua, "CriOS/") {

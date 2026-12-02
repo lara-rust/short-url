@@ -22,9 +22,10 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
             table.boolean("track_browser_version").default(false);
             table.boolean("track_referer_url").default(false);
             table.boolean("track_device_type").default(false);
-            table.timestamp("activated_at").nullable();
-            table.timestamp("deactivated_at").nullable();
-            table.timestamps();
+            table.timestamp("activated_at").precision(0).nullable();
+            table.timestamp("deactivated_at").precision(0).nullable();
+            table.timestamp("created_at").precision(0).nullable();
+            table.timestamp("updated_at").precision(0).nullable();
         })
         .await?;
 
@@ -37,10 +38,11 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
             table.string("operating_system_version").nullable();
             table.string("browser").nullable();
             table.string("browser_version").nullable();
-            table.timestamp("visited_at");
+            table.timestamp("visited_at").precision(0);
             table.text("referer_url").nullable();
             table.string("device_type").nullable();
-            table.timestamps();
+            table.timestamp("created_at").precision(0).nullable();
+            table.timestamp("updated_at").precision(0).nullable();
         })
         .await
 }

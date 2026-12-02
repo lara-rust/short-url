@@ -2018,5 +2018,265 @@
             "browser_version": "26.3",
             "device_type": "mobile"
         }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (Linux; Android 11; CUBOT P50 Build/RP1A.200720.011) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.230 Mobile Safari/537.36",
+        "expected": {
+            "operating_system": "Android",
+            "operating_system_version": "11",
+            "browser": "Chrome Dev",
+            "browser_version": "120.0.6099.230",
+            "device_type": "mobile"
+        }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (Linux; Android 13; SM-X200) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "expected": {
+            "operating_system": "Android",
+            "operating_system_version": "13",
+            "browser": "Chrome",
+            "browser_version": "158",
+            "device_type": "tablet"
+        }
+    },
+    {
+        "user_agent": "WhatsApp/2.23.20.0",
+        "expected": {
+            "operating_system": null,
+            "operating_system_version": null,
+            "browser": "WhatsApp",
+            "browser_version": "2.23.20.0",
+            "device_type": null
+        }
+    },
+    {
+        "user_agent": "WhatsApp/2.2445.4 i",
+        "expected": {
+            "operating_system": null,
+            "operating_system_version": null,
+            "browser": "WhatsApp",
+            "browser_version": "2.2445.4",
+            "device_type": null
+        }
+    },
+    {
+        "user_agent": "WhatsApp/2.24.25.79 A",
+        "expected": {
+            "operating_system": null,
+            "operating_system_version": null,
+            "browser": "WhatsApp",
+            "browser_version": "2.24.25.79",
+            "device_type": null
+        }
+    },
+    {
+        "user_agent": "TelegramBot (like TwitterBot)",
+        "expected": {
+            "operating_system": null,
+            "operating_system_version": null,
+            "browser": "TelegramBot",
+            "browser_version": null,
+            "device_type": "robot"
+        }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/120.0 Mobile/15E148 Safari/605.1.15",
+        "expected": {
+            "operating_system": "iOS",
+            "operating_system_version": "17.0",
+            "browser": "Firefox",
+            "browser_version": "120.0",
+            "device_type": "mobile"
+        }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "expected": {
+            "operating_system": "Chrome OS",
+            "operating_system_version": null,
+            "browser": "Chrome",
+            "browser_version": "158",
+            "device_type": "desktop"
+        }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (Linux; Android 12; NOH-NX9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.88 HuaweiBrowser/14.0.0.300 Mobile Safari/537.36",
+        "expected": {
+            "operating_system": "Android",
+            "operating_system_version": "12",
+            "browser": "Huawei Browser",
+            "browser_version": "14.0",
+            "device_type": "mobile"
+        }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+        "expected": {
+            "operating_system": null,
+            "operating_system_version": null,
+            "browser": "Bing",
+            "browser_version": "2.0",
+            "device_type": "robot"
+        }
+    },
+    {
+        "user_agent": "Twitterbot/1.0",
+        "expected": {
+            "operating_system": null,
+            "operating_system_version": null,
+            "browser": "Twitterbot",
+            "browser_version": "1.0",
+            "device_type": "robot"
+        }
+    },
+    {
+        "user_agent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+        "expected": {
+            "operating_system": null,
+            "operating_system_version": null,
+            "browser": "Slackbot Link Checker",
+            "browser_version": "1.0",
+            "device_type": "robot"
+        }
+    },
+    {
+        "user_agent": "okhttp/4.12.0",
+        "expected": {
+            "operating_system": null,
+            "operating_system_version": null,
+            "browser": "OkHttp",
+            "browser_version": "4.12.0",
+            "device_type": "robot"
+        }
+    },
+    {
+        "user_agent": "Go-http-client/1.1",
+        "expected": {
+            "operating_system": null,
+            "operating_system_version": null,
+            "browser": "Go Http Client",
+            "browser_version": "1.1",
+            "device_type": "robot"
+        }
+    },
+    {
+        "user_agent": "PostmanRuntime/7.36.0",
+        "expected": {
+            "operating_system": null,
+            "operating_system_version": null,
+            "browser": null,
+            "browser_version": null,
+            "device_type": null
+        }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+        "expected": {
+            "operating_system": "Android",
+            "operating_system_version": "14",
+            "browser": "Chrome",
+            "browser_version": "158",
+            "device_type": "mobile"
+        }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
+        "expected": {
+            "operating_system": "iOS",
+            "operating_system_version": "17.5",
+            "browser": "Safari",
+            "browser_version": "17.5",
+            "device_type": "tablet"
+        }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 OPR/140.0.0.0",
+        "expected": {
+            "operating_system": "Windows",
+            "operating_system_version": "10",
+            "browser": "Opera",
+            "browser_version": "140.0",
+            "device_type": "desktop"
+        }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/31.0 Chrome/148.0.0.0 Safari/537.36",
+        "expected": {
+            "operating_system": "Android",
+            "operating_system_version": "13",
+            "browser": "Samsung Internet",
+            "browser_version": "31.0",
+            "device_type": "tablet"
+        }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36 Telegram-Android/11.5.3 (Samsung SM-A515F; Android 13; SDK 33; AVERAGE)",
+        "expected": {
+            "operating_system": "Android",
+            "operating_system_version": "10",
+            "browser": "Chrome",
+            "browser_version": "158",
+            "device_type": "mobile"
+        }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/489.0.0.50.105;FBBV/678]",
+        "expected": {
+            "operating_system": "iOS",
+            "operating_system_version": "18.7",
+            "browser": "Facebook",
+            "browser_version": null,
+            "device_type": "mobile"
+        }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0",
+        "expected": {
+            "operating_system": "Windows",
+            "operating_system_version": "10",
+            "browser": "Firefox",
+            "browser_version": "128.0",
+            "device_type": "desktop"
+        }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
+        "expected": {
+            "operating_system": "OS X",
+            "operating_system_version": null,
+            "browser": "Safari",
+            "browser_version": "18.6",
+            "device_type": "desktop"
+        }
+    },
+    {
+        "user_agent": "LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)",
+        "expected": {
+            "operating_system": null,
+            "operating_system_version": null,
+            "browser": "Linkedin Bot",
+            "browser_version": "1.0",
+            "device_type": "robot"
+        }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)",
+        "expected": {
+            "operating_system": null,
+            "operating_system_version": null,
+            "browser": "Yandex Bot",
+            "browser_version": "3.0",
+            "device_type": "robot"
+        }
+    },
+    {
+        "user_agent": "Mozilla/5.0 (Linux; Android 9; Robot Phone) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+        "expected": {
+            "operating_system": "Android",
+            "operating_system_version": "9",
+            "browser": "Chrome",
+            "browser_version": "158",
+            "device_type": "mobile"
+        }
     }
 ]

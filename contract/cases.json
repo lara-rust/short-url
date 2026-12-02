@@ -480,6 +480,81 @@
           "X-Forwarded-For": "1.2.3.4, nope"
         }
       }
+    },
+    {
+      "name": "head-request",
+      "links": [
+        {
+          "url_key": "headreq001",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "method": "HEAD",
+        "path": "/headreq001?x=1"
+      }
+    },
+    {
+      "name": "head-request-single-use",
+      "links": [
+        {
+          "url_key": "headreq002",
+          "destination_url": "https://example.com/p",
+          "single_use": true
+        }
+      ],
+      "request": {
+        "method": "HEAD",
+        "path": "/headreq002"
+      }
+    },
+    {
+      "name": "destination-with-fragment",
+      "links": [
+        {
+          "url_key": "fragment01",
+          "destination_url": "https://example.com/p#top"
+        }
+      ],
+      "request": {
+        "path": "/fragment01?x=1"
+      }
+    },
+    {
+      "name": "destination-with-question-mark-in-fragment",
+      "links": [
+        {
+          "url_key": "fragment02",
+          "destination_url": "https://example.com/p#a?b"
+        }
+      ],
+      "request": {
+        "path": "/fragment02?x=1"
+      }
+    },
+    {
+      "name": "destination-with-empty-query",
+      "links": [
+        {
+          "url_key": "emptyq0001",
+          "destination_url": "https://example.com/p?"
+        }
+      ],
+      "request": {
+        "path": "/emptyq0001?x=1"
+      }
+    },
+    {
+      "name": "password-is-not-trimmed",
+      "links": [
+        {
+          "url_key": "password01",
+          "destination_url": "https://example.com/p"
+        }
+      ],
+      "request": {
+        "path": "/password01?password=%20secret%20&a=%20b%20"
+      }
     }
   ]
 }

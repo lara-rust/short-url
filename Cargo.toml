@@ -27,7 +27,7 @@ percent-encoding = "2"
 getrandom = { version = "0.4", optional = true }
 
 [dev-dependencies]
-laravel-rust = { version = "=0.1.4", default-features = false, features = ["database-sqlite"] }
+laravel-rust = { version = "=0.1.4", default-features = false, features = ["database-sqlite", "database-postgres"] }
 lara-short-url = { path = ".", features = ["migrations", "create"] }
 serde_json = "1"
 tokio = { version = "1", features = ["macros"] }

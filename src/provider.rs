@@ -19,9 +19,11 @@ impl ServiceProvider for ShortUrlServiceProvider {
         let per_minute = app.config().section::<ShortUrlConfig>().requests_per_minute;
 
         app.routing().routes(move |route| {
-            route
-                .get("/{key}", handler::redirect)
-                .middleware(Throttle::per_minute(per_minute).bucket("short-url"));
+            let redirect = route.get("/{key}", handler::redirect);
+
+            if per_minute > 0 {
+                redirect.middleware(Throttle::per_minute(per_minute).bucket("short-url"));
+            }
         });
 
         #[cfg(feature = "migrations")]

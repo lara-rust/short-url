@@ -79,7 +79,11 @@ it('generates the short url contract golden file', function (): void {
 
         $response = $this
             ->withServerVariables(['REMOTE_ADDR' => data_get($request, 'ip', $spec['default_ip'])])
-            ->get($baseUrl.$request['path'], $headers);
+            ->call(
+                data_get($request, 'method', 'GET'),
+                $baseUrl.$request['path'],
+                server: $this->transformHeadersToServerVars($headers),
+            );
 
         $visit = ShortURLVisit::query()->where('id', '>', $lastVisitId)->first();
 

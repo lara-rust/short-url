@@ -40,10 +40,10 @@ pub fn forward(destination: &str, raw_query: Option<&str>) -> String {
 
 /// `parse_url($destination, PHP_URL_QUERY)` read as a PHP boolean: `""` and `"0"` are false.
 fn has_query(destination: &str) -> bool {
-    let Some((_, after)) = destination.split_once('?') else {
+    let before_fragment = destination.split('#').next().unwrap_or_default();
+    let Some((_, query)) = before_fragment.split_once('?') else {
         return false;
     };
-    let query = after.split('#').next().unwrap_or_default();
 
     !query.is_empty() && query != "0"
 }
@@ -245,6 +245,12 @@ mod tests {
             forward("https://x.test/p?ref=1", Some("b=2")),
             "https://x.test/p?ref=1&b=2"
         );
+    }
+
+    #[test]
+    fn a_question_mark_in_the_fragment_is_not_a_query() {
+        assert_eq!(forward("https://x.test/p#a?b", Some("x=1")), "https://x.test/p#a?b?x=1");
+        assert_eq!(forward("https://x.test/p?", Some("x=1")), "https://x.test/p??x=1");
     }
 
     #[test]
