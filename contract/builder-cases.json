@@ -1,0 +1,409 @@
+{
+  "frozen_now": "2026-12-01T12:00:00Z",
+  "app_url": "https://app.example.test",
+  "base_config": {
+    "prefix": "/short",
+    "default_url": "https://short.example.test",
+    "forward_query_params": false,
+    "enforce_https": true,
+    "allowed_url_schemes": [
+      "http://",
+      "https://"
+    ],
+    "key_length": 5,
+    "tracking": {
+      "default_enabled": true,
+      "fields": {
+        "ip_address": true,
+        "operating_system": true,
+        "operating_system_version": true,
+        "browser": true,
+        "browser_version": true,
+        "referer_url": true,
+        "device_type": true
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "defaults",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing"
+      }
+    },
+    {
+      "name": "custom-key",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "url_key": "spring-sale"
+      }
+    },
+    {
+      "name": "custom-key-with-space",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "url_key": "spring sale"
+      }
+    },
+    {
+      "name": "custom-key-with-accent",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "url_key": "promoción"
+      }
+    },
+    {
+      "name": "custom-key-with-slash",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "url_key": "a/b"
+      }
+    },
+    {
+      "name": "empty-custom-key-is-generated",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "url_key": ""
+      }
+    },
+    {
+      "name": "http-is-made-secure-everywhere",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "http://example.com/a?next=http://b.example.com"
+      }
+    },
+    {
+      "name": "secure-off",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "http://example.com/a",
+        "secure": false
+      }
+    },
+    {
+      "name": "enforce-https-off",
+      "config": {
+        "enforce_https": false
+      },
+      "existing_keys": [],
+      "build": {
+        "destination_url": "http://example.com/a"
+      }
+    },
+    {
+      "name": "enforce-https-off-but-secure",
+      "config": {
+        "enforce_https": false
+      },
+      "existing_keys": [],
+      "build": {
+        "destination_url": "http://example.com/a",
+        "secure": true
+      }
+    },
+    {
+      "name": "forward-query-from-config",
+      "config": {
+        "forward_query_params": true
+      },
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing"
+      }
+    },
+    {
+      "name": "forward-query-overridden",
+      "config": {
+        "forward_query_params": true
+      },
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "forward_query_params": false
+      }
+    },
+    {
+      "name": "tracking-off-by-config",
+      "config": {
+        "tracking": {
+          "default_enabled": false
+        }
+      },
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing"
+      }
+    },
+    {
+      "name": "tracking-field-off-by-config-on-by-builder",
+      "config": {
+        "tracking": {
+          "fields": {
+            "ip_address": false,
+            "browser": false
+          }
+        }
+      },
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "track_ip_address": true
+      }
+    },
+    {
+      "name": "every-tracking-field-off",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "track_visits": true,
+        "track_ip_address": false,
+        "track_operating_system": false,
+        "track_operating_system_version": false,
+        "track_browser": false,
+        "track_browser_version": false,
+        "track_referer_url": false,
+        "track_device_type": false
+      }
+    },
+    {
+      "name": "single-use",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "single_use": true
+      }
+    },
+    {
+      "name": "redirect-302",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "redirect_status_code": 302
+      }
+    },
+    {
+      "name": "redirect-300",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "redirect_status_code": 300
+      }
+    },
+    {
+      "name": "redirect-399",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "redirect_status_code": 399
+      }
+    },
+    {
+      "name": "redirect-299-is-invalid",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "redirect_status_code": 299
+      }
+    },
+    {
+      "name": "redirect-400-is-invalid",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "redirect_status_code": 400
+      }
+    },
+    {
+      "name": "activates-later",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "activate_offset_seconds": 3600
+      }
+    },
+    {
+      "name": "activates-now",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "activate_offset_seconds": 0
+      }
+    },
+    {
+      "name": "activation-in-the-past",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "activate_offset_seconds": -60
+      }
+    },
+    {
+      "name": "activates-and-deactivates",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "activate_offset_seconds": 3600,
+        "deactivate_offset_seconds": 7200
+      }
+    },
+    {
+      "name": "deactivates-now",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "deactivate_offset_seconds": 0
+      }
+    },
+    {
+      "name": "deactivation-in-the-past",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "deactivate_offset_seconds": -60
+      }
+    },
+    {
+      "name": "deactivation-before-activation",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "activate_offset_seconds": 7200,
+        "deactivate_offset_seconds": 3600
+      }
+    },
+    {
+      "name": "scheme-not-allowed",
+      "config": {},
+      "existing_keys": [],
+      "build": {
+        "destination_url": "ftp://example.com/file"
+      }
+    },
+    {
+      "name": "custom-schemes-allow-mailto",
+      "config": {
+        "allowed_url_schemes": [
+          "https://",
+          "mailto:"
+        ]
+      },
+      "existing_keys": [],
+      "build": {
+        "destination_url": "mailto:hello@example.com"
+      }
+    },
+    {
+      "name": "custom-schemes-reject-http",
+      "config": {
+        "allowed_url_schemes": [
+          "https://",
+          "mailto:"
+        ]
+      },
+      "existing_keys": [],
+      "build": {
+        "destination_url": "http://example.com"
+      }
+    },
+    {
+      "name": "no-destination",
+      "config": {},
+      "existing_keys": [],
+      "build": {}
+    },
+    {
+      "name": "key-taken",
+      "config": {},
+      "existing_keys": [
+        "taken-key"
+      ],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "url_key": "taken-key"
+      }
+    },
+    {
+      "name": "no-prefix",
+      "config": {
+        "prefix": null
+      },
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "url_key": "no-prefix"
+      }
+    },
+    {
+      "name": "prefix-with-slashes",
+      "config": {
+        "prefix": "/s/"
+      },
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "url_key": "slashes"
+      }
+    },
+    {
+      "name": "default-url-falls-back-to-app-url",
+      "config": {
+        "default_url": null
+      },
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "url_key": "app-url"
+      }
+    },
+    {
+      "name": "default-url-with-trailing-slash",
+      "config": {
+        "default_url": "https://short.example.test/"
+      },
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing",
+        "url_key": "trailing"
+      }
+    },
+    {
+      "name": "longer-generated-keys",
+      "config": {
+        "key_length": 8
+      },
+      "existing_keys": [],
+      "build": {
+        "destination_url": "https://example.com/landing"
+      }
+    }
+  ]
+}

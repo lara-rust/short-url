@@ -1607,6 +1607,7 @@ dependencies = [
  "laravel-rust",
  "percent-encoding",
  "serde_json",
+ "thiserror",
  "tokio",
 ]
 

@@ -5,8 +5,10 @@ against the real thing instead of against our reading of its code.
 
 | File | What it holds |
 | --- | --- |
-| `cases.json` | The requests: links to create, path, headers and IP address |
-| `golden.json` | What the PHP package answered for each case |
+| `cases.json` | The visits: links to create, path, method, headers and IP address |
+| `golden.json` | What the PHP package answered for each visit |
+| `builder-cases.json` | The links to build: configuration, existing keys and builder options |
+| `builder-golden.json` | What the PHP package's `Builder` stored for each one, or the message it threw |
 | `user-agents.json` | Real-world user agents |
 | `user-agents.golden.json` | What the PHP package stored for each user agent |
 
@@ -28,6 +30,19 @@ php artisan test tests/Feature/ContractGoldenTest.php
 ```
 
 Without those variables the test is skipped, so it's safe to leave in a test suite.
+
+## Regenerating `builder-golden.json`
+
+Copy `generator/BuilderGoldenTest.php` into the same application and run it the same way:
+
+```shell
+SHORT_URL_BUILDER_CASES=/path/to/contract/builder-cases.json \
+SHORT_URL_BUILDER_GOLDEN=/path/to/contract/builder-golden.json \
+php artisan test tests/Feature/BuilderGoldenTest.php
+```
+
+It sets the package's configuration for each case. A generated key is random, so the golden file
+keeps its length and writes `{key}` in its place.
 
 ## Regenerating `user-agents.golden.json`
 

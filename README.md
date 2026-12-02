@@ -1,35 +1,60 @@
 # Short URLs for Laravel Rust
 
-A [Laravel Rust](https://laravel.com/rust) package that serves short URLs from the same tables and
-with the same behavior as [`ashallendesign/short-url`](https://github.com/ash-jc-allen/short-url),
-the Laravel PHP package. A PHP application can keep creating links while a Rust service redirects
-them, both on one database.
+A [Laravel Rust](https://laravel.com/rust) package for creating and serving short URLs, compatible
+with the tables and the behavior of [`ashallendesign/short-url`](https://github.com/ash-jc-allen/short-url),
+the Laravel PHP package. A PHP application and a Rust service can share one database: either can
+create links, and either can redirect them.
 
 > [!WARNING]
 > Laravel Rust is in beta, and so is this package. It pins `laravel-rust` `=0.1.4` and may change
 > with each Laravel Rust release before 1.0.
 
-## What it does
+- [Overview](#overview)
+- [Installation](#installation)
+- [Creating short URLs](#creating-short-urls)
+- [Serving short URLs](#serving-short-urls)
+- [Tracking visits](#tracking-visits)
+- [Configuration](#configuration)
+- [Model helpers](#model-helpers)
+- [Model factory](#model-factory)
+- [Events](#events)
+- [Rate limiting](#rate-limiting)
+- [Behind a load balancer](#behind-a-load-balancer)
+- [Compatibility with the PHP package](#compatibility-with-the-php-package)
+- [Testing](#testing)
+- [License](#license)
 
-`GET /{key}` looks up the key in `short_urls` and then:
+## Overview
 
-- Responds `404` when the link doesn't exist, is single-use and was already visited, isn't active
-  yet (`activated_at`) or has expired (`deactivated_at`).
-- Stores a row in `short_url_visits` for every visit. With `track_visits`, it also stores the IP
-  address, operating system and version, browser and version, referer and device type, each one
-  according to its own `track_*` flag.
-- Dispatches a `ShortUrlVisited` event.
-- Redirects with the link's `redirect_status_code`, forwarding the query string when
-  `forward_query_params` is on.
+```rust
+let link = ShortUrl::builder()
+    .destination_url("https://example.com/spring-sale")
+    .make()
+    .await?;
 
-The route runs outside the `web` and `api` groups, so a visit starts no session and sets no cookie.
-It also answers `HEAD`, and a `HEAD` request counts as a visit, as it does in PHP.
+// https://your-app.test/short/aB3xY
+println!("{}", link.default_short_url);
+```
+
+A visit to `/short/{key}` stores a row in `short_url_visits` and redirects to the destination,
+forwarding the query string when the link asks for it. Links can be single-use, start and stop
+working at given times, and track the visitor's IP address, operating system, browser, referer and
+device type.
 
 ## Installation
 
+Laravel Rust needs Rust 1.99 or later. Add the package to your application:
+
 ```shell
-cargo add lara-short-url --git https://github.com/lara-rust/short-url
+cargo add lara-short-url --git https://github.com/lara-rust/short-url --features create,migrations
 ```
+
+The features are optional:
+
+| Feature | Adds |
+| --- | --- |
+| `create` | The [builder](#creating-short-urls) and the key generator. Leave it off in a service that only redirects. |
+| `migrations` | The `short_urls` and `short_url_visits` tables, for a new install. |
 
 Register the provider in `src/app.rs`:
 
@@ -42,54 +67,355 @@ Application::configure()
 
 The package uses your application's database connection, so your application enables the driver
 (`database-postgres`, `database-mysql` or `database-sqlite`). In `laravel-rust` 0.1.4, a crate that
-enables only the `database` feature doesn't compile on its own, so build and test the package
-through an application or with `cargo test`, which adds SQLite.
+enables only the `database` feature doesn't compile on its own, so build the package through an
+application or with `cargo test`, which adds SQLite and PostgreSQL.
+
+### A new install
+
+With the `migrations` feature, run your migrations:
+
+```shell
+laravel migrate
+```
 
 ### Sharing the database with a PHP application
 
-When a PHP application already owns `short_urls` and `short_url_visits`, leave the `migrations`
-feature off: the package never changes the schema. Set `DB_TIME_PRECISION=0` too. The PHP tables
-store whole seconds, and Laravel Rust writes microseconds by default, which PostgreSQL rounds, so a
-visit could be stored a second later than it happened.
+When a PHP application with `ashallendesign/short-url` already owns the tables, leave the
+`migrations` feature off: the package never changes the schema. Then:
 
-### Tables for a new install
+- Set `DB_TIME_PRECISION=0`. The PHP tables store whole seconds and Laravel Rust writes
+  microseconds by default, which PostgreSQL rounds, so a visit could be stored a second late.
+- Match the PHP configuration: `SHORT_URL_PREFIX` with its `prefix` (`/` if it's `null`), and the
+  tracking defaults if you create links from Rust.
 
-Enable the `migrations` feature and run `migrate`:
+## Creating short URLs
 
-```toml
-lara-short-url = { git = "https://github.com/lara-rust/short-url", features = ["migrations"] }
+The builder needs the `create` feature. Every option you don't set takes its value from the
+[configuration](#configuration).
+
+### A custom key
+
+Without a key, the package generates a random one. To choose it yourself:
+
+```rust
+let link = ShortUrl::builder()
+    .destination_url("https://example.com/spring-sale")
+    .url_key("spring-sale")
+    .make()
+    .await?;
+
+// https://your-app.test/short/spring-sale
 ```
 
-### Creating links
+Keys are unique, and they're stored URL-encoded like PHP's `urlencode`: `spring sale` becomes
+`spring+sale`, and `promoción` becomes `promoci%C3%B3n`.
 
-The `create` feature adds `short_url::keys::unique_key`, which returns a random 10-character key no
-link uses yet.
+### Single use
+
+A single-use link redirects its first visitor and answers `404` after that:
+
+```rust
+ShortUrl::builder()
+    .destination_url("https://example.com/invite/42")
+    .single_use(true)
+    .make()
+    .await?;
+```
+
+### Enforcing HTTPS
+
+With `enforce_https` on (the default), or `.secure(true)`, every `http://` in the destination becomes
+`https://`. Turn it off for a single link with `.secure(false)`.
+
+### Forwarding the query string
+
+With `.forward_query_params(true)`, a visit to `/short/{key}?utm_source=mail` redirects to the
+destination with `utm_source=mail` added. If the destination already has a query string, the
+visitor's parameters follow it after `&`. See [query forwarding](#query-forwarding) for the details
+PHP adds.
+
+### The redirect status
+
+Links redirect with `301` unless you choose another redirect status, from `300` to `399`:
+
+```rust
+ShortUrl::builder()
+    .destination_url("https://example.com")
+    .redirect_status_code(302)
+    .make()
+    .await?;
+```
+
+Browsers cache a `301`, so a returning visitor may skip the short URL, and its visit and event,
+entirely. Use `302` when every visit should count.
+
+### Activation and deactivation times
+
+A link may start and stop working at given times, such as a campaign that runs for a week. Neither
+time may be in the past, and the deactivation can't come before the activation:
+
+```rust
+use laravel::time::ToSpan;
+
+let starts = laravel::now().timestamp() + 24.hours();
+
+ShortUrl::builder()
+    .destination_url("https://example.com/campaign")
+    .activate_at(starts)
+    .deactivate_at(starts + 168.hours())
+    .make()
+    .await?;
+```
+
+Before its activation and after its deactivation, the link answers `404`. Without an activation
+time, a link is active from the moment it's created.
+
+### Tracking options
+
+Each link stores its own tracking flags. The [configuration](#configuration) sets the defaults, and
+the builder overrides them:
+
+```rust
+ShortUrl::builder()
+    .destination_url("https://example.com")
+    .track_visits(true)
+    .track_ip_address(false)
+    .track_referer_url(true)
+    .make()
+    .await?;
+```
+
+The flags are `track_visits`, `track_ip_address`, `track_operating_system`,
+`track_operating_system_version`, `track_browser`, `track_browser_version`, `track_referer_url` and
+`track_device_type`. The fields are only stored while `track_visits` is on.
+
+### Your own key generator
+
+Implement `KeyGenerator` to make keys your way. The builder asks again while a key is taken:
+
+```rust
+use short_url::keys::KeyGenerator;
+use short_url::ShortUrlConfig;
+
+struct Prefixed;
+
+impl KeyGenerator for Prefixed {
+    fn generate(&self, config: &ShortUrlConfig) -> laravel::Result<String> {
+        Ok(format!("mx-{}", short_url::keys::random_key(&config.alphabet, config.key_length)?))
+    }
+}
+
+ShortUrl::builder()
+    .destination_url("https://example.com")
+    .key_generator(Prefixed)
+    .make()
+    .await?;
+```
+
+### Another configuration
+
+`.using_config(config)` builds with a configuration other than the application's, such as a second
+domain with its own `default_url` and prefix.
+
+### Errors
+
+`make` returns a `ShortUrlError` when an option breaks a rule, with the PHP package's message.
+Returned from a handler with `?`, it responds with its status:
+
+| Error | Status | When |
+| --- | --- | --- |
+| `MissingDestination` | 422 | No destination was set |
+| `SchemeNotAllowed` | 422 | The destination doesn't start with an allowed scheme |
+| `InvalidRedirectStatus` | 422 | The status isn't between 300 and 399 |
+| `ActivationInThePast` | 422 | The activation time has passed |
+| `DeactivationInThePast` | 422 | The deactivation time has passed |
+| `DeactivationBeforeActivation` | 422 | The deactivation comes before the activation |
+| `KeyTaken` | 409 | Another link uses the key |
+
+## Serving short URLs
+
+### The default route
+
+The provider registers `GET /short/{key}`, outside the `web` and `api` groups, so a visit starts no
+session and sets no cookie. Change the prefix with `SHORT_URL_PREFIX`, such as `s` for `/s/{key}`,
+or set it to `/` to serve `/{key}`. The route answers `HEAD` too, and a `HEAD` request counts as a
+visit, as it does in PHP.
+
+A visit to an unknown key, a used single-use link, or a link outside its active times gets a `404`
+and stores nothing.
+
+### Registering the route yourself
+
+To put the route inside a group of your own, such as one with a domain or middleware, turn off the
+default route and call `short_url::routes`:
+
+```rust
+use short_url::ShortUrlConfig;
+
+Application::configure()
+    .with_config(|config, _| {
+        config.section_mut::<ShortUrlConfig>().disable_default_route = true;
+    })
+    .with_routing(|routing, config| {
+        let short_urls = config.section::<ShortUrlConfig>().clone();
+        routing.routes(move |route| {
+            route.domain("s.example.com").group(|route| short_url::routes(route, &short_urls));
+        });
+    })
+```
+
+## Tracking visits
+
+Every visit stores a row in `short_url_visits` with its time, even when the link tracks nothing.
+While `track_visits` is on, each field whose flag is on is stored too:
+
+| Field | Example |
+| --- | --- |
+| `ip_address` | `198.51.100.7`, see [behind a load balancer](#behind-a-load-balancer) |
+| `operating_system`, `operating_system_version` | `iOS`, `18.7` |
+| `browser`, `browser_version` | `Safari`, `27.2` |
+| `referer_url` | The page the visitor came from |
+| `device_type` | `desktop`, `mobile`, `tablet` or `robot` |
+
+Robots store no operating system. The user agent values follow the PHP package's parser,
+`whichbrowser/parser`: see [user agents](#user-agents).
 
 ## Configuration
 
+Every setting reads an environment variable. Your application may also change them in code:
+
+```rust
+use short_url::ShortUrlConfig;
+
+Application::configure()
+    .with_config(|config, _| {
+        let short_urls = config.section_mut::<ShortUrlConfig>();
+        short_urls.prefix = "s".to_owned();
+        short_urls.key_length = 8;
+    })
+```
+
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `SHORT_URL_REQUESTS_PER_MINUTE` | `0` (off) | Visits per minute from one IP address before a `429` |
-| `SHORT_URL_CLIENT_IP_FROM_LAST_FORWARDED` | `false` | Store the last `X-Forwarded-For` entry as the visitor's IP address |
+| `SHORT_URL_PREFIX` | `short` | The path before the key. `/` serves `/{key}`. |
+| `SHORT_URL_DISABLE_DEFAULT_ROUTE` | `false` | Don't register the route; [register it yourself](#registering-the-route-yourself). |
+| `SHORT_URL_DEFAULT_URL` | `APP_URL` | The base of `default_short_url`. |
+| `SHORT_URL_FORWARD_QUERY_PARAMS` | `false` | New links forward the query string. |
+| `SHORT_URL_ENFORCE_HTTPS` | `true` | New links turn `http://` into `https://`. |
+| `SHORT_URL_ALLOWED_URL_SCHEMES` | `http://,https://` | The schemes a destination may start with, separated by commas. |
+| `SHORT_URL_KEY_LENGTH` | `5` | The length of generated keys, at least 3. |
+| `SHORT_URL_ALPHABET` | letters and digits | The characters of generated keys. |
+| `SHORT_URL_TRACK_VISITS` | `true` | New links track visits. |
+| `SHORT_URL_TRACK_IP_ADDRESS` | `true` | New links store the IP address. |
+| `SHORT_URL_TRACK_OPERATING_SYSTEM` | `true` | New links store the operating system. |
+| `SHORT_URL_TRACK_OPERATING_SYSTEM_VERSION` | `true` | New links store its version. |
+| `SHORT_URL_TRACK_BROWSER` | `true` | New links store the browser. |
+| `SHORT_URL_TRACK_BROWSER_VERSION` | `true` | New links store its version. |
+| `SHORT_URL_TRACK_REFERER_URL` | `true` | New links store the referer. |
+| `SHORT_URL_TRACK_DEVICE_TYPE` | `true` | New links store the device type. |
+| `SHORT_URL_REQUESTS_PER_MINUTE` | `0` (off) | See [rate limiting](#rate-limiting). |
+| `SHORT_URL_CLIENT_IP_FROM_LAST_FORWARDED` | `false` | See [behind a load balancer](#behind-a-load-balancer). |
 
-The PHP package has no rate limit, so it's off by default. When you turn it on, it counts in the
-default cache store: use Redis or the database when several servers share the limit. Keep in mind
-that mobile carriers put many people behind one IP address, so a link sent to thousands of people
-at once can reach the limit from a single address.
+The defaults for new links only apply when a link is created: changing them doesn't change existing
+links. The provider checks the configuration when your application boots and stops it with a clear
+message when the key length is under 3, the alphabet has fewer than 2 characters or characters a URL
+would change, or `SHORT_URL_DEFAULT_URL` doesn't start with `http://` or `https://`.
 
-Turn on `SHORT_URL_CLIENT_IP_FROM_LAST_FORWARDED` behind a load balancer that appends the
-connection's address to `X-Forwarded-For`, such as an AWS Application Load Balancer in its default
-`append` mode: the last entry is the only one the client can't forge. Trust the load balancer's
-network with `middleware.trust_proxies([...])` too, or Laravel removes the header before the package
-sees it.
+## Model helpers
+
+```rust
+use short_url::ShortUrl;
+
+let link = ShortUrl::find_by_key("spring-sale").await?;
+let links = ShortUrl::find_by_destination_url("https://example.com").await?;
+
+if let Some(link) = link {
+    link.tracking_enabled();        // track_visits
+    link.tracking_fields();         // ["ip_address", "browser", ...], in the PHP package's order
+    let visits = link.visits().await?;
+    let same_link = visits[0].short_url().await?;
+}
+```
+
+## Model factory
+
+`ShortUrl::factory()` makes links for your tests, like the PHP package's factory: a random
+destination and 10-character key, random flags, a `301` or a `302`, active from now.
+
+```rust
+let link = ShortUrl::factory().create().await?;
+let expired = ShortUrl::factory().deactivated().create().await?;
+let inactive = ShortUrl::factory().inactive().create().await?;
+```
+
+`deactivated` expired a day ago. `inactive` has neither an activation nor a deactivation time, and,
+as in PHP, such a link still redirects.
+
+## Events
+
+Each visit dispatches `ShortUrlVisited`, with the link's and the visit's IDs, after the visit is
+stored:
+
+```rust
+use laravel::event::{Event, listener};
+use short_url::ShortUrlVisited;
+
+#[listener]
+pub async fn count_visit(event: Event<ShortUrlVisited>) {
+    tracing::info!(short_url_id = event.short_url_id, visit_id = event.visit_id, "Short URL visited");
+}
+```
+
+A `404` dispatches nothing.
+
+## Rate limiting
+
+The PHP package has no rate limit, so it's off. `SHORT_URL_REQUESTS_PER_MINUTE` turns on a limit
+per IP address, counted in your default cache store: use Redis or the database when several servers
+share it. Mobile carriers put many people behind one address, so a link sent to thousands of people
+at once can reach the limit from a single one.
+
+## Behind a load balancer
+
+By default, the stored address is Laravel's `request.ip()`, so your
+[trusted proxies](https://laravel.com/rust/docs/middleware#trusting-proxies) decide it.
+
+Behind a load balancer that appends the connection's address to the end of `X-Forwarded-For`, such
+as an AWS Application Load Balancer in its default `append` mode, the last entry is the only one the
+client can't forge. `SHORT_URL_CLIENT_IP_FROM_LAST_FORWARDED=true` stores that entry, and the
+connection's address when the last entry isn't an address. Trust the load balancer's network too, or
+Laravel removes the header before the package sees it:
+
+```rust
+.with_middleware(|middleware, _| {
+    middleware.trust_proxies(["10.0.0.0/8"]);
+})
+```
 
 ## Compatibility with the PHP package
 
+The contract tests run the same requests against the PHP package and this one, and require the same
+answers. What they cover:
+
+### Visits
+
+`contract/cases.json` describes 43 visits: query forwarding, destinations with a fragment,
+single-use links, activation and expiry at the exact second, tracking flags, keys with `+`, accents
+and underscores, a trailing slash, `HEAD` requests and forwarded addresses. `tests/contract.rs`
+compares the status, the `Location` header and the stored visit with `contract/golden.json`.
+
+### Creating links
+
+`contract/builder-cases.json` describes 38 links: generated and custom keys, HTTPS enforcement,
+allowed schemes, configuration defaults and overrides, every builder error, prefixes and default
+URLs. `tests/builder.rs` compares the stored link, or the error message, with
+`contract/builder-golden.json`.
+
 ### Query forwarding
 
-The PHP package forwards `$request->query()`, which has gone through PHP's `parse_str` and Laravel's
-`TrimStrings` and `ConvertEmptyStringsToNull` middleware, and rebuilds it with `http_build_query`.
-`short_url::php_query` reproduces each step, including the surprising parts:
+The PHP package forwards `$request->query()`, which went through PHP's `parse_str` and Laravel's
+`TrimStrings` and `ConvertEmptyStringsToNull`, and rebuilds it with `http_build_query`.
+`short_url::php_query` reproduces each step, including the surprising ones:
 
 | Visitor's query | Destination gets |
 | --- | --- |
@@ -97,26 +423,32 @@ The PHP package forwards `$request->query()`, which has gone through PHP's `pars
 | `?a=&b=2` | `?b=2` |
 | `?a=` | `?` (a lone separator) |
 | `?ids[]=1&ids[]=2` | `?ids%5B0%5D=1&ids%5B1%5D=2` |
-| `?a=%20x%20` | `?a=x` |
+| `?a=%20x%20` | `?a=x` (but `password` isn't trimmed) |
 | `?a=1&a=2` | `?a=2` |
 
 ### User agents
 
-The PHP package parses user agents with `whichbrowser/parser`, which has no Rust version.
-`short_url::user_agent` speaks the same vocabulary (`OS X`, `Samsung Internet`, `Chrome Dev`,
-`robot`…) with explicit rules, including WhatsApp's link preview, the usual crawlers and HTTP
-clients, and phones whose model name contains "bot". It matches PHP on every field for the 227 user
-agents in `contract/user-agents.json`: 202 from real traffic and 25 common formats the traffic
-didn't include. The rules were written from that sample, so a user agent unlike them may be stored
-differently than PHP would store it.
+`short_url::user_agent` speaks `whichbrowser/parser`'s vocabulary (`OS X`, `Samsung Internet`,
+`Chrome Dev`, `robot`…) with explicit rules, including WhatsApp's link preview, the usual crawlers
+and HTTP clients, and phones whose model name contains "bot". It matches PHP on every field for the
+227 user agents in `contract/user-agents.json`: 202 from real traffic and 25 common formats. The
+rules were written from that sample, so an unusual user agent may be stored differently than PHP
+would store it.
 
-### The contract
+### Differences
 
-`contract/cases.json` describes 43 requests: query forwarding, destinations with a fragment,
-single-use links, activation and expiry at the exact second, tracking flags, keys with `+`, accents
-and underscores, a trailing slash, `HEAD` requests and forwarded addresses. `contract/golden.json` is what the PHP package answered for each one
-(status, `Location` and the stored visit), and `tests/contract.rs` requires the same answers from
-this package. `contract/README.md` explains how to regenerate both golden files.
+| PHP package | This package |
+| --- | --- |
+| Keys are hashids of the next ID, with a salt | Keys are random, so they can't be guessed or collide between concurrent requests. Bring your own with `KeyGenerator`. |
+| `generateKeyUsing($seed)` | Not available: use a custom key or a `KeyGenerator`. |
+| `beforeCreate` callback for custom columns | Not available: update your own columns after `make`, in a transaction. |
+| `connection` setting | Not available: the package uses the default connection. |
+| `validate_config` is opt-in | The configuration is always checked at boot. |
+| The builder throws as each option is set | The builder checks every rule in `make`. |
+| `when` / `unless` (Conditionable) | Use plain `if`, since the builder is a value: `let builder = if x { builder.single_use(true) } else { builder };` |
+| A `prefix` of `''` gives `https://app//key` | A prefix of `''` or `/` means no prefix, like PHP's `null`. |
+| No rate limit | An optional one, off by default. |
+| `request()->ip()` | `request.ip()`, or the [last forwarded address](#behind-a-load-balancer). |
 
 ## Testing
 
@@ -130,6 +462,8 @@ database the user can create copies of:
 ```shell
 TEST_DATABASE_URL=postgres://postgres@127.0.0.1/short_url_test cargo test
 ```
+
+`contract/README.md` explains how to regenerate the golden files from a PHP application.
 
 ## License
 

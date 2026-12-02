@@ -15,7 +15,7 @@ name = "short_url"
 
 [features]
 default = []
-# Create links from Rust, with random 10-character keys.
+# Create short URLs from Rust: the builder and the key generator.
 create = ["dep:getrandom"]
 # The `short_urls` and `short_url_visits` tables, for a new install or for tests. Leave it off when
 # another application (such as a Laravel PHP app) owns the schema.
@@ -24,6 +24,7 @@ migrations = []
 [dependencies]
 laravel-rust = { version = "=0.1.4", default-features = false, features = ["database"] }
 percent-encoding = "2"
+thiserror = "2"
 getrandom = { version = "0.4", optional = true }
 
 [dev-dependencies]
