@@ -1,6 +1,7 @@
 //! The contract with PHP: every case in `contract/cases.json` runs against this package and is
-//! compared with what the PHP package's controller answered (`contract/golden.json`, generated with
-//! `contract/generator/ContractGoldenTest.php`): the status, the `Location` header and the visit.
+//! compared with what the PHP package's controller answered (`contract/golden.json`, measured on
+//! the PHP package as `contract/README.md` describes): the status, the `Location` header and the
+//! visit.
 
 mod common;
 

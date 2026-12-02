@@ -1,7 +1,7 @@
 //! The builder's contract with PHP: every case in `contract/builder-cases.json` builds a short URL
 //! with this package and compares it with what the PHP package's `Builder` stored, or with the
-//! message of the exception it threw (`contract/builder-golden.json`, generated with
-//! `contract/generator/BuilderGoldenTest.php`).
+//! message of the exception it threw (`contract/builder-golden.json`, measured on the PHP package as
+//! `contract/README.md` describes).
 
 mod common;
 

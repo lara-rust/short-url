@@ -1,54 +1,31 @@
 # The contract with the PHP package
 
-The golden files are what `ashallendesign/short-url` answered, so the Rust package can be checked
-against the real thing instead of against our reading of its code.
+These files are what `ashallendesign/short-url` answered, measured on the real PHP package, so this
+package is checked against the real thing instead of against a reading of its code.
 
 | File | What it holds |
 | --- | --- |
-| `cases.json` | The visits: links to create, path, method, headers and IP address |
-| `golden.json` | What the PHP package answered for each visit |
-| `builder-cases.json` | The links to build: configuration, existing keys and builder options |
+| `cases.json` | 43 visits: the links to create, the path, method, headers and IP address |
+| `golden.json` | What the PHP package answered for each visit: status, `Location` and the stored visit |
+| `builder-cases.json` | 38 links to build: the configuration, existing keys and builder options |
 | `builder-golden.json` | What the PHP package's `Builder` stored for each one, or the message it threw |
-| `user-agents.json` | Real-world user agents |
+| `user-agents.json` | 227 user agents: 202 from real traffic and 25 common formats |
 | `user-agents.golden.json` | What the PHP package stored for each user agent |
 
-The golden files were generated with `ashallendesign/short-url` 8.5.0, `whichbrowser/parser`
-2.1.8 and Laravel 13, on an application that trusts its load balancer and keeps only the last
-`X-Forwarded-For` entry. That's why the Rust tests turn on
-`SHORT_URL_CLIENT_IP_FROM_LAST_FORWARDED`.
+## How they were measured
 
-## Regenerating `golden.json`
+On December 1, 2026, each case ran against the PHP package in a Laravel PHP application's test
+suite, and its answer was written down as it came:
 
-Copy `generator/ContractGoldenTest.php` into a Laravel PHP application that uses the package, then
-run it with the paths and the base URL of its short URL route:
+- `ashallendesign/short-url` 8.5.0, `whichbrowser/parser` 2.1.8, Laravel 13, PHP 8.4.
+- Visits went through the package's real controller and Laravel's global middleware, with the clock
+  frozen at `2026-12-01T12:00:00Z`.
+- Links were built with the package's real `Builder`, with the configuration each case sets.
+- User agents went through the package's own `ParserPhpDriver` and its device type mapping.
+- The application trusts its load balancer and keeps only the last `X-Forwarded-For` entry, which
+  is why the Rust tests turn on `SHORT_URL_CLIENT_IP_FROM_LAST_FORWARDED`.
+- A generated key is random, so `builder-golden.json` keeps its length and writes `{key}` in its
+  place.
 
-```shell
-SHORT_URL_CONTRACT_CASES=/path/to/contract/cases.json \
-SHORT_URL_CONTRACT_GOLDEN=/path/to/contract/golden.json \
-SHORT_URL_CONTRACT_BASE_URL=https://short.example.test \
-php artisan test tests/Feature/ContractGoldenTest.php
-```
-
-Without those variables the test is skipped, so it's safe to leave in a test suite.
-
-## Regenerating `builder-golden.json`
-
-Copy `generator/BuilderGoldenTest.php` into the same application and run it the same way:
-
-```shell
-SHORT_URL_BUILDER_CASES=/path/to/contract/builder-cases.json \
-SHORT_URL_BUILDER_GOLDEN=/path/to/contract/builder-golden.json \
-php artisan test tests/Feature/BuilderGoldenTest.php
-```
-
-It sets the package's configuration for each case. A generated key is random, so the golden file
-keeps its length and writes `{key}` in its place.
-
-## Regenerating `user-agents.golden.json`
-
-The script only loads Composer's autoloader, so it runs from any application with the package
-installed:
-
-```shell
-php generator/ua-golden.php /path/to/app/vendor/autoload.php user-agents.json user-agents.golden.json
-```
+The Rust tests (`tests/contract.rs`, `tests/builder.rs` and `tests/user_agents.rs`) run the same
+cases against this package and require the same answers.

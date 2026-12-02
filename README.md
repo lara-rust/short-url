@@ -394,8 +394,10 @@ Laravel removes the header before the package sees it:
 
 ## Compatibility with the PHP package
 
-The contract tests run the same requests against the PHP package and this one, and require the same
-answers. What they cover:
+Every case below was measured on the real PHP package (`ashallendesign/short-url` 8.5.0,
+`whichbrowser/parser` 2.1.8, Laravel 13) on December 1, 2026, and its answers are in `contract/`.
+The tests run the same cases against this package and require the same answers, on SQLite and on
+PostgreSQL. `contract/README.md` describes how they were measured.
 
 ### Visits
 
@@ -462,8 +464,6 @@ database the user can create copies of:
 ```shell
 TEST_DATABASE_URL=postgres://postgres@127.0.0.1/short_url_test cargo test
 ```
-
-`contract/README.md` explains how to regenerate the golden files from a PHP application.
 
 ## License
 
