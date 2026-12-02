@@ -36,14 +36,12 @@ fn report(label: &str, mut times: Vec<Duration>) {
     );
 }
 
+const WARM_UP: usize = 500;
+const VISITS: usize = 10_000;
+
 /// A tracked visit that forwards its query: find the key, check the rules, parse the user agent,
 /// store the visit, dispatch the event and redirect.
-#[laravel::test(app = common::create)]
-async fn a_visit(app: Application) {
-    if !enabled() {
-        return;
-    }
-
+async fn measure_visits(app: &Application, label: &str) {
     ShortUrl::builder()
         .destination_url("https://example.com/landing")
         .url_key("bench")
@@ -52,15 +50,15 @@ async fn a_visit(app: Application) {
         .await
         .unwrap();
 
-    for _ in 0..500 {
+    for _ in 0..WARM_UP {
         app.get("/bench?utm_source=wa&ref=42")
             .header("user-agent", USER_AGENT)
             .await
             .assert_status(301);
     }
 
-    let mut times = Vec::with_capacity(10_000);
-    for _ in 0..10_000 {
+    let mut times = Vec::with_capacity(VISITS);
+    for _ in 0..VISITS {
         let start = Instant::now();
         let response = app
             .get("/bench?utm_source=wa&ref=42")
@@ -70,7 +68,34 @@ async fn a_visit(app: Application) {
         response.assert_status(301);
     }
 
-    report("visit", times);
+    report(label, times);
+}
+
+#[laravel::test(app = common::create)]
+async fn a_visit(app: Application) {
+    if !enabled() {
+        return;
+    }
+
+    measure_visits(&app, "visit").await;
+}
+
+fn in_the_web_group() -> Application {
+    common::in_the_web_group().create()
+}
+
+/// The same visit with the route in the `web` group: each new visitor also reads and stores a
+/// session with the `database` driver and gets the session and `XSRF-TOKEN` cookies.
+#[laravel::test(app = in_the_web_group)]
+async fn a_visit_in_the_web_group(app: Application) {
+    if !enabled() {
+        return;
+    }
+
+    measure_visits(&app, "visit in the web group").await;
+
+    let sessions = laravel::db::table("sessions").count().await.unwrap();
+    assert_eq!(sessions, (WARM_UP + VISITS) as u64, "every visit stores a session");
 }
 
 #[test]

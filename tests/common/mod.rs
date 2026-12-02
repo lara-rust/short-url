@@ -1,8 +1,9 @@
 #![allow(dead_code)]
 
-use laravel::foundation::ApplicationBuilder;
+use laravel::container::Registrar;
+use laravel::foundation::{ApplicationBuilder, ServiceProvider};
 use laravel::testing::prelude::*;
-use short_url::ShortUrlServiceProvider;
+use short_url::{ShortUrlConfig, ShortUrlServiceProvider};
 
 /// A minimal application with the package installed and the package's tables.
 ///
@@ -43,4 +44,33 @@ pub fn configure() -> ApplicationBuilder {
 
 pub fn create() -> Application {
     configure().create()
+}
+
+/// The sessions table of the `database` driver.
+struct SessionTable;
+
+impl ServiceProvider for SessionTable {
+    fn register(&self, app: &mut Registrar) {
+        app.migrations().add(laravel::db::migrations!("tests/migrations"));
+    }
+}
+
+/// The same application with the route in the `web` group, like a route in a Laravel PHP
+/// application's `routes/web.php`: every visit starts a session, stored with the `database` driver,
+/// and gets the session and `XSRF-TOKEN` cookies.
+pub fn in_the_web_group() -> ApplicationBuilder {
+    configure()
+        .with_envs([
+            ("SESSION_DRIVER", "database"),
+            ("SHORT_URL_DISABLE_DEFAULT_ROUTE", "true"),
+            // A key for the tests only, to encrypt the cookies.
+            ("APP_KEY", "base64:dGVzdHMtb25seS1rZXktZm9yLXNob3J0LXVybC10ZXM="),
+        ])
+        .with_providers(|providers| {
+            providers.add(SessionTable);
+        })
+        .with_routing(|routing, config| {
+            let short_urls = config.section::<ShortUrlConfig>().clone();
+            routing.web(move |route| short_url::routes(route, &short_urls));
+        })
 }
