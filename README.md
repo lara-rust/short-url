@@ -270,6 +270,19 @@ Application::configure()
     })
 ```
 
+The PHP package's `short-url.middleware` option adds middleware to its route. Here, register the
+route inside a group instead. In the `web` group it runs like a route in a Laravel PHP application's
+`routes/web.php`: every visit starts a session, stores it with the configured driver and sets the
+session and `XSRF-TOKEN` cookies, which costs two more queries per visit with the `database` driver
+(see [Performance](#performance)):
+
+```rust
+.with_routing(|routing, config| {
+    let short_urls = config.section::<ShortUrlConfig>().clone();
+    routing.web(move |route| short_url::routes(route, &short_urls));
+})
+```
+
 ## Tracking visits
 
 Every visit stores a row in `short_url_visits` with its time, even when the link tracks nothing.
@@ -460,56 +473,62 @@ would store it.
 
 ## Performance
 
-Measured on December 1 and 2, 2026, three runs each. Both packages answered the same visit: a
-tracked link that forwards its query string, visited by Chrome on Android. That covers finding the
-key, checking the rules, parsing the user agent, storing the visit, dispatching the event and
-redirecting. Each ran it through its framework's test client, in process, one request at a time,
-inside a test transaction.
+Both packages answered the same visit, three runs each: a tracked link that forwards its query
+string, visited by Chrome on Android. That covers finding the key, checking the rules, parsing the
+user agent, storing the visit, dispatching the event and redirecting. Each ran it through its
+framework's test client, in process, one request at a time, inside a test transaction.
+
+Each package also ran inside its framework's `web` group with the `database` session driver, the
+way a route in a Laravel PHP application's `routes/web.php` runs: every visit also reads its session,
+stores it, and gets the session and `XSRF-TOKEN` cookies. Every visitor was new, so every visit
+inserted a session row, and both tests count the rows afterward.
 
 ### On PostgreSQL
 
-On a GitHub Actions runner (2 vCPU AMD EPYC 7763, 7.7 GB) with PostgreSQL 17.12 on the same machine:
-`laravel-rust` 0.1.4 on Rust 1.100.1 in release mode, and `ashallendesign/short-url` 8.5.0 on a new
-Laravel 13.45 application, PHP 8.5.13 with OPcache on. Rust ran 10,000 visits and PHP 3,000, each
-after a warm-up.
-
-The PHP package ran twice: once with its route outside any middleware group, with no session like
-this package's route, and once inside Laravel's `web` group with the `database` session driver,
-which is how many applications register it, and how ours does.
+Measured on December 2, 2026, on one GitHub Actions runner (2 vCPU AMD EPYC 7763, 7.7 GB) with
+PostgreSQL 17.12 on the same machine: `laravel-rust` 0.1.4 on Rust 1.100.1 in release mode, and
+`ashallendesign/short-url` 8.5.0 on a new Laravel 13.45 application, PHP 8.5.13 with OPcache on.
+Rust ran 10,000 visits and PHP 3,000, each after a warm-up.
 
 | | Mean | p50 | p95 | p99 | Visits per second, one at a time |
 | --- | --- | --- | --- | --- | --- |
-| This package | 1.73–1.77 ms | 1.72 ms | 1.81–1.94 ms | 2.2–3.5 ms | about 570 |
-| PHP package, no session | 3.51–3.60 ms | 3.37–3.49 ms | 4.2–4.3 ms | 5.1–5.9 ms | about 280 |
-| PHP package, `web` group with a database session | 5.46–5.58 ms | 5.24–5.43 ms | 6.4–7.4 ms | 8.7–10.2 ms | about 180 |
+| This package | 1.70–1.74 ms | 1.68–1.69 ms | 1.76–1.84 ms | 2.1–3.3 ms | about 580 |
+| PHP package | 3.04–3.13 ms | 2.98–3.05 ms | 3.27–3.38 ms | 4.3–5.3 ms | about 325 |
+| This package, `web` group with a database session | 3.38–4.35 ms | 3.31–4.34 ms | 3.53–5.23 ms | 5.6–6.0 ms | about 230–300 |
+| PHP package, `web` group with a database session | 5.46–5.61 ms | 5.30–5.37 ms | 6.25–7.16 ms | 8.0–10.3 ms | about 180 |
 
-Under the same conditions, a visit takes half the time. Against the PHP route in the `web` group, it
-takes about a third: the session costs PHP another write to the database on every visit, and this
-package's route starts no session. In the test client, Laravel's session handler outlives each
-request, so from the second visit on it ran an `UPDATE` that matched no row instead of an `INSERT`.
-A visitor without a cookie gets an `INSERT`; either way, it's one more write.
+Without a session, a visit takes a little more than half the time. With one, it takes 60 to 80 % of
+the time: the session adds the same two queries to both, a read and an insert, and those round trips
+to PostgreSQL cost the same in either language. The runs with a session spread more here: the first
+took 3.4 ms and the next two 4.2 to 4.4 ms.
+
+Laravel's test client keeps the same session handler between requests, so after the first visit
+it would run an `UPDATE` that matches no row instead of an `INSERT`. Between visits, the PHP test
+flushes and regenerates the session, which is what Laravel Octane does between requests, so each
+visit inserts its row as it does in production.
 
 ### On SQLite
 
 On a MacBook Pro with an Apple M5 Pro (15 cores) and 24 GB of memory, macOS 27.2, on SQLite:
-Rust 1.100.1 in release mode, and PHP 8.5.12 in the CLI with OPcache and JIT off. The PHP route ran
-in the `web` group with the in-memory session driver of its tests. Rust ran 10,000 visits and PHP
-2,000:
+Rust 1.100.1 in release mode on December 2, and PHP 8.5.12 in the CLI with OPcache and JIT off on
+December 1. The PHP route ran in the `web` group with the in-memory session driver of its tests,
+which is less work than storing the session in SQLite. Rust ran 10,000 visits and PHP 2,000:
 
 | | Mean | p50 | p95 | p99 | Visits per second, one at a time |
 | --- | --- | --- | --- | --- | --- |
-| This package | 97–98 µs | 96 µs | 109–112 µs | 120–123 µs | about 10,200 |
-| PHP package | 948–998 µs | 917–925 µs | 1.0–1.3 ms | 1.1–2.2 ms | about 1,000–1,050 |
+| This package | 100–103 µs | 97–98 µs | 117–124 µs | 136–257 µs | about 9,700–10,000 |
+| This package, `web` group with a database session | 206–215 µs | 202–204 µs | 235–259 µs | 282–468 µs | about 4,650–4,850 |
+| PHP package, `web` group with an in-memory session | 948–998 µs | 917–925 µs | 1.0–1.3 ms | 1.1–2.2 ms | about 1,000–1,050 |
 
-Without a database server in between, the gap is about ten times: what's left is each framework's
-own work.
+Without a database server in between, the gap is about ten times without a session and about five
+with one: what's left is each framework's own work.
 
 ### Parsing a user agent and forwarding a query
 
 | | M5 Pro | GitHub runner |
 | --- | --- | --- |
-| `short_url::user_agent::parse` | 0.8 µs | 1.2 µs |
-| `whichbrowser/parser` through the PHP package's driver | 97–100 µs | 357–358 µs |
+| `short_url::user_agent::parse` | 0.8 µs | 1.3 µs |
+| `whichbrowser/parser` through the PHP package's driver | 97–100 µs | 348–352 µs |
 | `short_url::php_query::forward` | 1.2 µs | 1.8 µs |
 
 ### What these numbers don't say
@@ -518,8 +537,10 @@ own work.
   each package does for one visit. A server's throughput depends on its concurrency, its hardware
   and its database.
 - The database ran on the same machine. Over a network, each query adds its round trip, the same
-  for both packages, so the gap per visit shrinks. A PHP route with a database session pays one
-  more round trip.
+  for both packages, so the gap per visit shrinks. A database session adds two round trips, in
+  either language.
+- Every visit ran inside the test's transaction, so none paid for a commit. In production each
+  write commits, in both languages.
 - Memory wasn't measured.
 
 ### Building
