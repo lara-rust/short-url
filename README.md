@@ -25,6 +25,7 @@ behavior, measured on the real package. It isn't an official port: see [credits]
 - [Rate limiting](#rate-limiting)
 - [Behind a load balancer](#behind-a-load-balancer)
 - [Compatibility with the PHP package](#compatibility-with-the-php-package)
+- [Performance](#performance)
 - [Testing](#testing)
 - [Credits](#credits)
 - [License](#license)
@@ -400,7 +401,7 @@ Laravel removes the header before the package sees it:
 ## Compatibility with the PHP package
 
 Every case below was measured on the real PHP package (`ashallendesign/short-url` 8.5.0,
-`whichbrowser/parser` 2.1.8, Laravel 13) on December 1, 2026, and its answers are in `contract/`.
+`whichbrowser/parser` 2.1.8, Laravel 13, PHP 8.5.12) on December 1, 2026, and its answers are in `contract/`.
 The tests run the same cases against this package and require the same answers, on SQLite and on
 PostgreSQL. `contract/README.md` describes how they were measured.
 
@@ -456,6 +457,61 @@ would store it.
 | A `prefix` of `''` gives `https://app//key` | A prefix of `''` or `/` means no prefix, like PHP's `null`. |
 | No rate limit | An optional one, off by default. |
 | `request()->ip()` | `request.ip()`, or the [last forwarded address](#behind-a-load-balancer). |
+
+## Performance
+
+Measured on December 1, 2026, on a MacBook Pro with an Apple M5 Pro (15 cores) and 24 GB of memory,
+macOS 27.2. Rust 1.100.1 with `laravel-rust` 0.1.4 in release mode, against `ashallendesign/short-url`
+8.5.0 on Laravel 13 and PHP 8.5.12 (CLI, OPcache and JIT off, no Xdebug).
+
+### One visit
+
+Both packages answered the same visit: a tracked link that forwards its query string, visited by
+Chrome on Android. Each ran it through its framework's test client, in process, one request at a
+time, on SQLite inside a test transaction. That covers finding the key, checking the rules, parsing
+the user agent, storing the visit, dispatching the event and redirecting. Rust ran 10,000 visits
+after 500 to warm up; PHP ran 2,000 after 200. Each ran three times:
+
+| | Mean | p50 | p95 | p99 | Visits per second, one at a time |
+| --- | --- | --- | --- | --- | --- |
+| This package | 97–98 µs | 96 µs | 109–112 µs | 120–123 µs | about 10,200 |
+| PHP package | 948–998 µs | 917–925 µs | 1.0–1.3 ms | 1.1–2.2 ms | about 1,000–1,050 |
+
+A visit takes about a tenth of the time.
+
+### Parsing a user agent and forwarding a query
+
+| | Mean |
+| --- | --- |
+| `short_url::user_agent::parse` | 0.8 µs |
+| `whichbrowser/parser` through the PHP package's driver | 97–100 µs |
+| `short_url::php_query::forward` | 1.2 µs |
+
+### What these numbers don't say
+
+- They aren't a load test. There's no HTTP server, no network, no TLS and no concurrency: they
+  compare the work each framework does for one visit. A server's throughput depends on its
+  concurrency, its hardware and its database.
+- The database was SQLite on the same machine. In production, the round trip to PostgreSQL or
+  MySQL takes more time than either framework, so the gap you see per visit is smaller.
+- In the measured PHP application, the short URL route runs in Laravel's `web` middleware group,
+  with the in-memory session driver of its tests. With a database session driver, each PHP visit
+  would also store a session. This package's route starts no session.
+- PHP ran in the CLI with OPcache off. The test process compiles each class once and keeps it, like
+  a long-running server, but PHP-FPM may behave differently.
+- Memory wasn't measured.
+
+### Building
+
+- The package and its tests, in debug mode, from scratch: 20 seconds. After a change: about 2 seconds.
+- A service that only redirects, in release mode, from scratch: 48 seconds, for a 27 MB binary.
+- Each CI job on GitHub's runners: about 3 and a half minutes.
+
+To run the Rust measurements yourself:
+
+```shell
+SHORT_URL_BENCH=1 cargo test --release --test bench -- --nocapture --test-threads 1
+```
 
 ## Testing
 

@@ -17,7 +17,7 @@ package is checked against the real thing instead of against a reading of its co
 On December 1, 2026, each case ran against the PHP package in a Laravel PHP application's test
 suite, and its answer was written down as it came:
 
-- `ashallendesign/short-url` 8.5.0, `whichbrowser/parser` 2.1.8, Laravel 13, PHP 8.4.
+- `ashallendesign/short-url` 8.5.0, `whichbrowser/parser` 2.1.8, Laravel 13, PHP 8.5.12.
 - Visits went through the package's real controller and Laravel's global middleware, with the clock
   frozen at `2026-12-01T12:00:00Z`.
 - Links were built with the package's real `Builder`, with the configuration each case sets.
